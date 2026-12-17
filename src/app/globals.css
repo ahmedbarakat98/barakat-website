@@ -2,12 +2,16 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* phones held sideways, very low windows */
+@custom-variant short (@media (max-height: 500px));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --font-sans: var(--font-geist-sans), var(--font-arabic, "Geist"), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), var(--font-arabic, "Geist"), ui-monospace, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -46,9 +50,14 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
+  /* brand: the neon green, for fills and glows. brand-ink: the same green at a
+     contrast that stays readable as text in each theme. */
+  --brand: #39fc03;
+  --brand-ink: #1a7a05;
+  color-scheme: light;
+  --background: #f5f8f2;
+  --foreground: #10170e;
+  --card: #ffffff;
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
@@ -57,11 +66,11 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: #4d5a49;
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
+  --border: #d5dfd0;
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -77,13 +86,14 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  scroll-behavior: smooth;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --brand-ink: #39fc03;
+  color-scheme: dark;
+  --background: #040604;
+  --foreground: #f4f8f2;
+  --card: #0b100a;
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
@@ -92,11 +102,11 @@
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted-foreground: #a3b09f;
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  --border: #1d261b;
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
@@ -112,7 +122,6 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  scroll-behavior: smooth;
 }
 
 @layer base {
@@ -121,5 +130,331 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+  body {
+    overflow-x: clip;
+  }
+  /* Arabic letters join up, so tracking must stay at zero. */
+  html[lang="ar"] * {
+    letter-spacing: 0 !important;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand-ink);
+    outline-offset: 3px;
+  }
+}
+
+/* ---------- loading screen ---------- */
+.intro-seen #intro {
+  display: none;
+}
+#intro {
+  /* If JavaScript never starts, the page must not stay covered. */
+  animation: intro-failsafe 0.4s 9s forwards;
+}
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---------- glowing border (GPU only: one rotating layer) ---------- */
+.glow-border {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 2px;
+  background: color-mix(in srgb, var(--brand-ink) 28%, transparent);
+}
+.glow-border::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline-start: 50%;
+  top: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(transparent 0 62%, var(--brand) 82%, transparent 92%);
+  animation: glow-spin 5s linear infinite;
+}
+html[dir="rtl"] .glow-border::before {
+  translate: 50% -50%;
+}
+@keyframes glow-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* ---------- hero role label ---------- */
+.role-pin {
+  position: relative;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--brand-ink);
+}
+.role-pin::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--brand-ink);
+  animation: role-ping 3s ease-out infinite;
+}
+@keyframes role-ping {
+  from { transform: scale(1); opacity: 0.9; }
+  70%, to { transform: scale(3); opacity: 0; }
+}
+.role {
+  grid-area: 1 / 1;
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  padding-block: 0.15em;
+  padding-inline-end: 0.35em;
+  clip-path: inset(0 100% 0 0);
+  animation: role-ltr linear infinite;
+}
+/* the survey line that travels with the reveal */
+.role::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.2em;
+  inset-inline-end: 0;
+  width: 2px;
+  background: currentColor;
+}
+html[dir="rtl"] .role {
+  clip-path: inset(0 0 0 100%);
+  animation-name: role-rtl;
+}
+/* four titles, so each one owns 25% of the cycle */
+@keyframes role-ltr {
+  0% { clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  5%, 21% { clip-path: inset(0); animation-timing-function: cubic-bezier(0.64, 0, 0.78, 0); }
+  24.5% { clip-path: inset(0 0 0 100%); }
+  24.6%, 100% { clip-path: inset(0 100% 0 0); }
+}
+@keyframes role-rtl {
+  0% { clip-path: inset(0 0 0 100%); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  5%, 21% { clip-path: inset(0); animation-timing-function: cubic-bezier(0.64, 0, 0.78, 0); }
+  24.5% { clip-path: inset(0 100% 0 0); }
+  24.6%, 100% { clip-path: inset(0 0 0 100%); }
+}
+
+/* ---------- hero terrain: still picture, shown before and instead of 3D ---------- */
+.terrain-still { background: url("/terrain/light-wide.webp") center / cover; }
+.dark .terrain-still { background-image: url("/terrain/dark-wide.webp"); }
+@media (max-width: 767px) {
+  .terrain-still { background-image: url("/terrain/light-tall.webp"); }
+  .dark .terrain-still { background-image: url("/terrain/dark-tall.webp"); }
+}
+
+/* ---------- hero photo: corner marks, like a survey sheet ---------- */
+.survey-frame { position: relative; isolation: isolate; }
+.survey-frame::before {
+  --m: var(--brand-ink);
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10px;
+  transition: inset 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background:
+    linear-gradient(var(--m), var(--m)) 0 0 / 18px 2px, linear-gradient(var(--m), var(--m)) 0 0 / 2px 18px,
+    linear-gradient(var(--m), var(--m)) 100% 0 / 18px 2px, linear-gradient(var(--m), var(--m)) 100% 0 / 2px 18px,
+    linear-gradient(var(--m), var(--m)) 0 100% / 18px 2px, linear-gradient(var(--m), var(--m)) 0 100% / 2px 18px,
+    linear-gradient(var(--m), var(--m)) 100% 100% / 18px 2px, linear-gradient(var(--m), var(--m)) 100% 100% / 2px 18px;
+  background-repeat: no-repeat;
+}
+
+.survey-frame[data-locked]::before { inset: -5px; }
+
+/* message that pops up once the scope has locked on */
+.scope-message {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: 9rem;
+  inset-inline-start: calc(100% + 20px);
+  bottom: 8px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--brand-ink);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: start;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: 0 80%;
+  transition: transform 0.18s ease-in, opacity 0.18s, visibility 0s 0.18s;
+}
+html[dir="rtl"] .scope-message { transform-origin: 100% 80%; }
+[data-locked] > .scope-message {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s;
+}
+/* the pointer of the bubble */
+.scope-message::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: -6px;
+  bottom: 18px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border: solid var(--brand-ink);
+  border-width: 0 0 1px 1px;
+  rotate: 45deg;
+}
+html[dir="rtl"] .scope-message::after { rotate: -135deg; }
+@media (min-width: 768px) and (min-height: 501px) {
+  .scope-message,
+  html[dir="rtl"] .scope-message {
+    max-width: 100%;
+    inset-inline: 0 auto;
+    bottom: calc(100% + 24px);
+    transform-origin: 30% 110%;
+  }
+  .scope-message::after,
+  html[dir="rtl"] .scope-message::after { inset-inline-start: 30%; bottom: -6px; rotate: -45deg; }
+}
+/* sideways phones: the photo sits at the far edge, so open towards the text */
+@media (max-height: 500px) {
+  .scope-message { inset-inline: auto calc(100% + 20px); transform-origin: 100% 80%; }
+  html[dir="rtl"] .scope-message { transform-origin: 0 80%; }
+  .scope-message::after { inset-inline: auto -6px; rotate: -135deg; }
+  html[dir="rtl"] .scope-message::after { rotate: 45deg; }
+}
+
+/* ---------- story rail ---------- */
+.story-rail {
+  --p: 0;
+  position: fixed;
+  z-index: 25;
+  pointer-events: none;
+  inset: 0 0 auto 0;
+  height: 3px;
+}
+.story-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--brand-ink);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+html[dir="rtl"] .story-rail-fill { transform-origin: right; }
+.story-stop { display: none; }
+@media (min-width: 1280px) {
+  .story-rail {
+    inset: 22vh auto 22vh auto;
+    inset-inline-start: 24px;
+    height: auto;
+    width: 2px;
+    background: var(--border);
+  }
+  .story-rail-fill,
+  html[dir="rtl"] .story-rail-fill { transform: scaleY(var(--p)); transform-origin: top; }
+  .story-stop {
+    display: block;
+    position: absolute;
+    top: calc(var(--at) * 100%);
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--background);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .story-stop[data-on] { background: var(--brand-ink); border-color: var(--brand-ink); }
+}
+
+/* ---------- scroll cue, contact pin, cards that rise with scroll ---------- */
+.scroll-cue-line {
+  width: 2px;
+  height: 26px;
+  background: linear-gradient(var(--brand-ink), var(--brand-ink)) no-repeat 0 0 / 100% 45%, var(--border);
+  animation: cue 1.8s ease-in-out infinite;
+}
+@keyframes cue { to { background-position: 0 200%, 0 0; } }
+@media (max-height: 640px) { .scroll-cue { display: none; } }
+
+.drop-pin {
+  display: block;
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: 3.5rem;
+  border-radius: 50%;
+  background: var(--brand-ink);
+}
+.drop-pin::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 1.5px);
+  top: 100%;
+  width: 3px;
+  height: 2.2rem;
+  background: var(--brand-ink);
+}
+.drop-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 2.2rem);
+  width: 3.4rem;
+  height: 1rem;
+  margin: -0.5rem 0 0 -1.7rem;
+  border: 2px solid var(--brand-ink);
+  border-radius: 50%;
+  animation: drop-ring 2.6s ease-out infinite;
+}
+@keyframes drop-ring { from { transform: scale(0.1); opacity: 1; } 80%, to { transform: scale(1.6); opacity: 0; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drop-pin { animation: drop linear both; animation-timeline: view(); animation-range: entry 0% cover 32%; }
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+    .rise:nth-child(2) { animation-range: entry 15% cover 44%; }
+  }
+}
+@keyframes drop { from { translate: 0 -220px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes rise { from { translate: 0 120px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+
+/* ---------- map grid, shown until (or instead of) the 3D scenes ---------- */
+.map-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--brand-ink) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--brand-ink) 14%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .glow-border::before,
+  .role-pin::after,
+  .drop-pin::after,
+  .scroll-cue-line,
+  .role {
+    animation: none;
+  }
+  html .role:first-child {
+    clip-path: none;
   }
 }
