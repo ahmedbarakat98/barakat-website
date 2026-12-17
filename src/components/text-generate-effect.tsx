@@ -1,62 +1,30 @@
 "use client";
-import { useEffect } from "react";
-import { motion, stagger, useAnimate } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import * as m from "motion/react-m";
+import { useInView } from "motion/react";
+import { onIntroDone } from "@/lib/ready";
 import { cn } from "@/lib/utils";
 
-export const TextGenerateEffect = ({
-  words,
-  className,
-  filter = true,
-  duration = 0.5,
-}: {
-  words: string;
-  className?: string;
-  filter?: boolean;
-  duration?: number;
-}) => {
-  const [scope, animate] = useAnimate();
-  let wordsArray = words.split(" ");
-  useEffect(() => {
-    animate(
-      "span",
-      {
-        opacity: 1,
-        filter: filter ? "blur(0px)" : "none",
-      },
-      {
-        duration: duration ? duration : 1,
-        delay: stagger(0.2),
-      }
-    );
-  }, [scope.current]);
-
-  const renderWords = () => {
-    return (
-      <motion.div ref={scope}>
-        {wordsArray.map((word, idx) => {
-          return (
-            <motion.span
-              key={word + idx}
-              className="dark:text-white text-black opacity-0"
-              style={{
-                filter: filter ? "blur(10px)" : "none",
-              }}
-            >
-              {word}{" "}
-            </motion.span>
-          );
-        })}
-      </motion.div>
-    );
-  };
+/** Words fade in one after another, once the text is actually on screen. */
+export const TextGenerateEffect = ({ words, className }: { words: string; className?: string }) => {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
+  const [introDone, setIntroDone] = useState(false);
+  useEffect(() => onIntroDone(() => setIntroDone(true)), []);
 
   return (
-    <div className={cn("font-bold", className)}>
-      <div className="mt-4">
-        <div className=" dark:text-white text-black text-2xl leading-snug tracking-wide">
-          {renderWords()}
-        </div>
-      </div>
-    </div>
+    <p ref={ref} className={cn(className)}>
+      {words.split(" ").map((word, i) => (
+        <m.span
+          key={i}
+          className="reveal-word"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: inView && introDone ? 1 : 0 }}
+          transition={{ duration: 0.6, delay: Math.min(i * 0.06, 1.2) }}
+        >
+          {word}{" "}
+        </m.span>
+      ))}
+    </p>
   );
 };
