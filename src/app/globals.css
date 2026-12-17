@@ -332,11 +332,15 @@ html[dir="rtl"] .scope-message::after { rotate: -135deg; }
   .scope-message::after,
   html[dir="rtl"] .scope-message::after { inset-inline-start: 30%; bottom: -6px; rotate: -45deg; }
 }
-/* sideways phones: the photo sits at the far edge, so open towards the text */
-@media (max-height: 500px) {
-  .scope-message { inset-inline: auto calc(100% + 20px); transform-origin: 100% 80%; }
+/* wide screens and sideways phones: open towards the text, clear of the top buttons */
+@media (min-width: 1024px), (max-height: 500px) {
+  .scope-message,
+  html[dir="rtl"] .scope-message { inset-inline: auto calc(100% + 20px); bottom: 45%; max-width: 15rem; }
+  .scope-message::after,
+  html[dir="rtl"] .scope-message::after { inset-inline: auto -6px; bottom: 18px; }
+  .scope-message { transform-origin: 100% 80%; }
   html[dir="rtl"] .scope-message { transform-origin: 0 80%; }
-  .scope-message::after { inset-inline: auto -6px; rotate: -135deg; }
+  .scope-message::after { rotate: -135deg; }
   html[dir="rtl"] .scope-message::after { rotate: 45deg; }
 }
 

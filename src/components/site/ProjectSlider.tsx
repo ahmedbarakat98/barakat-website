@@ -29,7 +29,12 @@ export default function ProjectSlider({ t }: { t: Dict["projects"] }) {
     return () => io.disconnect();
   }, []);
 
-  useEffect(() => reveal.current(index), [index]);
+  // The reader may already be on a later slide when the 3D finishes loading.
+  const indexRef = useRef(index);
+  useEffect(() => {
+    indexRef.current = index;
+    reveal.current(index);
+  }, [index]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -43,7 +48,7 @@ export default function ProjectSlider({ t }: { t: Dict["projects"] }) {
         const scene = createReveal(
           projects.map((p) => getImageProps({ src: p.image, alt: "", width: 1200, height: 675 }).props.src),
         );
-        await scene.load();
+        await scene.load(() => indexRef.current);
         if (cancelled) return scene.dispose();
         const stage = createStage(canvas, scene, { onFirstFrame: () => setReady(true) });
         destroy.current = stage.destroy;

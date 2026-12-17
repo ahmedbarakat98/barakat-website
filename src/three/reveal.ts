@@ -18,7 +18,8 @@ import type { SceneHandle } from "./stage";
  * water fills a relief map. Idle between transitions, so it costs nothing.
  */
 export function createReveal(urls: string[]): SceneHandle & {
-  load(): Promise<void>;
+  /** `start` is the slide to show first, read once the images are in. */
+  load(start: () => number): Promise<void>;
   show(index: number): void;
 } {
   const scene = new Scene();
@@ -86,7 +87,7 @@ export function createReveal(urls: string[]): SceneHandle & {
   return {
     scene,
     camera,
-    async load() {
+    async load(start) {
       const loader = new TextureLoader();
       const loaded = await Promise.all(urls.map((u) => loader.loadAsync(u)));
       for (const t of loaded) {
@@ -95,9 +96,10 @@ export function createReveal(urls: string[]): SceneHandle & {
         t.generateMipmaps = false;
         textures.push(t);
       }
-      uniforms.uFrom.value = uniforms.uTo.value = textures[0];
-      uniforms.uFromSize.value.set(...size(textures[0]));
-      uniforms.uToSize.value.set(...size(textures[0]));
+      current = start();
+      uniforms.uFrom.value = uniforms.uTo.value = textures[current];
+      uniforms.uFromSize.value.set(...size(textures[current]));
+      uniforms.uToSize.value.set(...size(textures[current]));
     },
     show(index) {
       if (index === current || !textures[index]) return;
