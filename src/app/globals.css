@@ -10,6 +10,7 @@
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
+  --color-brand-foreground: var(--brand-foreground);
   --font-sans: var(--font-geist-sans), var(--font-arabic, "Geist"), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), var(--font-arabic, "Geist"), ui-monospace, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -50,29 +51,31 @@
 
 :root {
   --radius: 0.625rem;
-  /* brand: the neon green, for fills and glows. brand-ink: the same green at a
-     contrast that stays readable as text in each theme. */
-  --brand: #39fc03;
-  --brand-ink: #1a7a05;
+  /* Light is beige and gold, dark is black and neon green.
+     brand: for fills and glows, with brand-foreground on top of it.
+     brand-ink: the same colour at a contrast that stays readable as text. */
+  --brand: #dcab3a;
+  --brand-foreground: #3d2c14;
+  --brand-ink: #946400;
   color-scheme: light;
-  --background: #f5f8f2;
-  --foreground: #10170e;
-  --card: #ffffff;
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: #4d5a49;
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: #f8f1e2;
+  --foreground: #3d2c14;
+  --card: #fffaf0;
+  --card-foreground: #3d2c14;
+  --popover: #fffaf0;
+  --popover-foreground: #3d2c14;
+  --primary: #dcab3a;
+  --primary-foreground: #3d2c14;
+  --secondary: #f0e5cd;
+  --secondary-foreground: #3d2c14;
+  --muted: #f0e5cd;
+  --muted-foreground: #6e5b3c;
+  --accent: #f0e5cd;
+  --accent-foreground: #3d2c14;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #d5dfd0;
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #e4d6b8;
+  --input: #e4d6b8;
+  --ring: #b98a24;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -89,6 +92,8 @@
 }
 
 .dark {
+  --brand: #39fc03;
+  --brand-foreground: #071004;
   --brand-ink: #39fc03;
   color-scheme: dark;
   --background: #040604;
@@ -253,12 +258,16 @@ html[dir="rtl"] .role {
   24.6%, 100% { clip-path: inset(0 0 0 100%); }
 }
 
-/* ---------- hero terrain: still picture, shown before and instead of 3D ---------- */
-.terrain-still { background: url("/terrain/light-wide.webp") center / cover; }
-.dark .terrain-still { background-image: url("/terrain/dark-wide.webp"); }
-@media (max-width: 767px) {
-  .terrain-still { background-image: url("/terrain/light-tall.webp"); }
-  .dark .terrain-still { background-image: url("/terrain/dark-tall.webp"); }
+/* ---------- hero globe: still picture, shown before and instead of 3D ---------- */
+.globe-still { background: url("/hero/light-wide.webp") center / cover; }
+.dark .globe-still { background-image: url("/hero/dark-wide.webp"); }
+html[dir="rtl"] .globe-still { background-image: url("/hero/light-wide-rtl.webp"); }
+html.dark[dir="rtl"] .globe-still { background-image: url("/hero/dark-wide-rtl.webp"); }
+@media (max-width: 767px) and (orientation: portrait) {
+  .globe-still { background-image: url("/hero/light-tall.webp"); }
+  .dark .globe-still { background-image: url("/hero/dark-tall.webp"); }
+  html[dir="rtl"] .globe-still { background-image: url("/hero/light-tall-rtl.webp"); }
+  html.dark[dir="rtl"] .globe-still { background-image: url("/hero/dark-tall-rtl.webp"); }
 }
 
 /* ---------- hero photo: corner marks, like a survey sheet ---------- */
@@ -278,10 +287,10 @@ html[dir="rtl"] .role {
   background-repeat: no-repeat;
 }
 
-.survey-frame[data-locked]::before { inset: -5px; }
+.survey-frame[data-open]::before { inset: -5px; }
 
-/* message that pops up once the scope has locked on */
-.scope-message {
+/* message that pops up beside the photo */
+.photo-message {
   position: absolute;
   z-index: 5;
   width: max-content;
@@ -300,15 +309,15 @@ html[dir="rtl"] .role {
   transform-origin: 0 80%;
   transition: transform 0.18s ease-in, opacity 0.18s, visibility 0s 0.18s;
 }
-html[dir="rtl"] .scope-message { transform-origin: 100% 80%; }
-[data-locked] > .scope-message {
+html[dir="rtl"] .photo-message { transform-origin: 100% 80%; }
+[data-open] > .photo-message {
   visibility: visible;
   opacity: 1;
   transform: none;
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s;
 }
 /* the pointer of the bubble */
-.scope-message::after {
+.photo-message::after {
   content: "";
   position: absolute;
   inset-inline-start: -6px;
@@ -320,28 +329,28 @@ html[dir="rtl"] .scope-message { transform-origin: 100% 80%; }
   border-width: 0 0 1px 1px;
   rotate: 45deg;
 }
-html[dir="rtl"] .scope-message::after { rotate: -135deg; }
+html[dir="rtl"] .photo-message::after { rotate: -135deg; }
 @media (min-width: 768px) and (min-height: 501px) {
-  .scope-message,
-  html[dir="rtl"] .scope-message {
+  .photo-message,
+  html[dir="rtl"] .photo-message {
     max-width: 100%;
     inset-inline: 0 auto;
     bottom: calc(100% + 24px);
     transform-origin: 30% 110%;
   }
-  .scope-message::after,
-  html[dir="rtl"] .scope-message::after { inset-inline-start: 30%; bottom: -6px; rotate: -45deg; }
+  .photo-message::after,
+  html[dir="rtl"] .photo-message::after { inset-inline-start: 30%; bottom: -6px; rotate: -45deg; }
 }
 /* wide screens and sideways phones: open towards the text, clear of the top buttons */
 @media (min-width: 1024px), (max-height: 500px) {
-  .scope-message,
-  html[dir="rtl"] .scope-message { inset-inline: auto calc(100% + 20px); bottom: 45%; max-width: 15rem; }
-  .scope-message::after,
-  html[dir="rtl"] .scope-message::after { inset-inline: auto -6px; bottom: 18px; }
-  .scope-message { transform-origin: 100% 80%; }
-  html[dir="rtl"] .scope-message { transform-origin: 0 80%; }
-  .scope-message::after { rotate: -135deg; }
-  html[dir="rtl"] .scope-message::after { rotate: 45deg; }
+  .photo-message,
+  html[dir="rtl"] .photo-message { inset-inline: auto calc(100% + 20px); bottom: 45%; max-width: 15rem; }
+  .photo-message::after,
+  html[dir="rtl"] .photo-message::after { inset-inline: auto -6px; bottom: 18px; }
+  .photo-message { transform-origin: 100% 80%; }
+  html[dir="rtl"] .photo-message { transform-origin: 0 80%; }
+  .photo-message::after { rotate: -135deg; }
+  html[dir="rtl"] .photo-message::after { rotate: 45deg; }
 }
 
 /* ---------- story rail ---------- */

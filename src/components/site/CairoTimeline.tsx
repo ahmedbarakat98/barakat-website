@@ -70,7 +70,7 @@ export default function CairoTimeline({ t }: { t: Dict["timeline"] }) {
               if (el) el.style.transform = `translate(${x * canvas.clientWidth}px, ${y * canvas.clientHeight}px) translate(-50%, -100%)`;
             });
             cairo.goTo(activeRef.current);
-            const stage = createStage(canvas, cairo, { onFirstFrame: () => setReady(true), lite: window.innerWidth < 768 });
+            const stage = createStage(canvas, cairo, { onFirstFrame: () => setReady(true), lite: window.innerWidth < 768, glow: 0.17 });
             goTo.current = (i) => {
               cairo.goTo(i);
               stage.wake();

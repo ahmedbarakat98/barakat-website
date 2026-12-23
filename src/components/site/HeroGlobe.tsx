@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { onIntroDone } from "@/lib/ready";
 import { canRun3D } from "@/three/canRun3D";
 
-export default function HeroTerrain() {
+export default function HeroGlobe({ rtl }: { rtl: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -15,26 +15,32 @@ export default function HeroTerrain() {
     const lite = window.innerWidth < 768;
 
     const load = () =>
-      Promise.all([import("@/three/stage"), import("@/three/terrain")])
-        .then(([{ createStage }, { createTerrain }]) => {
+      Promise.all([import("@/three/stage"), import("@/three/orbit")])
+        .then(([{ createStage }, { createOrbit }]) => {
           if (cancelled) return;
-          const terrain = createTerrain(lite);
-          const stage = createStage(canvas, terrain, { onFirstFrame: () => setReady(true), lite });
-          const onMove = (e: PointerEvent) => {
-            if (e.pointerType === "touch") return;
+          const globe = createOrbit({ lite, rtl });
+          const stage = createStage(canvas, globe, { onFirstFrame: () => setReady(true), lite, glow: 0.18 });
+          const toNdc = (e: MouseEvent) => {
             const r = canvas.getBoundingClientRect();
-            terrain.pointer(
-              ((e.clientX - r.left) / r.width) * 2 - 1,
-              1 - ((e.clientY - r.top) / r.height) * 2,
-            );
+            return [((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2] as const;
           };
-          const onScroll = () => terrain.scroll(Math.min(1, window.scrollY / window.innerHeight));
+          const onMove = (e: PointerEvent) => {
+            if (e.pointerType !== "touch") globe.pointer(...toNdc(e));
+          };
+          const onClick = (e: MouseEvent) => {
+            if (!(e.target as Element).closest("a, button")) globe.pulse(...toNdc(e));
+          };
+          // On the section, because iOS does not send taps on plain content up to window.
+          const section = canvas.closest("section");
+          const onScroll = () => globe.scroll(Math.min(1, window.scrollY / window.innerHeight));
           window.addEventListener("pointermove", onMove, { passive: true });
           window.addEventListener("scroll", onScroll, { passive: true });
+          section?.addEventListener("click", onClick);
           onScroll();
           cleanup = () => {
             window.removeEventListener("pointermove", onMove);
             window.removeEventListener("scroll", onScroll);
+            section?.removeEventListener("click", onClick);
             stage.destroy();
           };
         })
@@ -65,15 +71,15 @@ export default function HeroTerrain() {
       signals.forEach((s) => window.removeEventListener(s, begin));
       cleanup();
     };
-  }, []);
+  }, [rtl]);
 
   return (
     <div
       aria-hidden
-      className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_22%,black_60%,black_84%,transparent)] md:[mask-image:linear-gradient(to_bottom,transparent_4%,black_38%,black_80%,transparent)]"
+      className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_82%,transparent)]"
     >
       <div
-        className={`terrain-still absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-0" : "opacity-100"}`}
+        className={`globe-still absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-0" : "opacity-100"}`}
       />
       <canvas
         ref={ref}

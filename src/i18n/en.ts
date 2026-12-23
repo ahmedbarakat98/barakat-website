@@ -26,7 +26,7 @@ export const en = {
     contact: "Contact me",
     place: "Cairo, Egypt",
     photoAlt: "Ahmed Barakat",
-    scope: { title: "Target located!", text: "Open to new roles. Let's talk." },
+    message: { title: "Target located!", text: "Open to new roles. Let's talk." },
   },
   story: {
     beats: [
@@ -165,6 +165,7 @@ export const en = {
     prev: "Previous project",
     next: "Next project",
     open: "Open the website",
+    download: "Download for Android",
     items: {
       etqan: {
         name: "ETQAN Geoinformatics Services",
@@ -175,6 +176,11 @@ export const en = {
         name: "Foodica Plus",
         kind: "Food trading and distribution",
         text: "A corporate website that presents Foodica's brands, distribution network and presence across Egypt.",
+      },
+      systemArchitect: {
+        name: "System Architect",
+        kind: "Mobile game for system design interviews",
+        text: "Question the client, build the architecture from 33 parts, then watch requests travel through it in 3D. 25 levels in four languages, built with Expo, React Native and Three.js.",
       },
     },
   },

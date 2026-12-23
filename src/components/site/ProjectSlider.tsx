@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image, { getImageProps } from "next/image";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import { projects } from "@/content/projects";
 import type { Dict } from "@/i18n/en";
 import { Button } from "@/components/button";
@@ -20,6 +20,8 @@ export default function ProjectSlider({ t }: { t: Dict["projects"] }) {
 
   const project = projects[index];
   const text = t.items[project.id];
+  const isApp = project.url.endsWith(".apk");
+  const action = isApp ? t.download : t.open;
 
   useEffect(() => {
     const el = root.current;
@@ -80,9 +82,10 @@ export default function ProjectSlider({ t }: { t: Dict["projects"] }) {
           <div className="mt-6 grid grid-cols-1 items-center gap-5 lg:mt-10 short:mt-3 short:grid-cols-2 short:gap-6 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)] lg:gap-12">
             <a
               href={project.url}
-              target="_blank"
+              download={isApp}
+              target={isApp ? undefined : "_blank"}
               rel="noopener noreferrer"
-              aria-label={`${t.open}: ${text.name}`}
+              aria-label={`${action}: ${text.name}`}
               className="relative block aspect-video overflow-hidden rounded-2xl border border-border bg-card"
             >
               {projects.map((p, i) => (
@@ -111,12 +114,19 @@ export default function ProjectSlider({ t }: { t: Dict["projects"] }) {
                 <p className="mt-3 leading-7">{text.text}</p>
                 <a
                   href={project.url}
-                  target="_blank"
+                  download={isApp}
+                  target={isApp ? undefined : "_blank"}
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1 py-2 font-medium text-brand-ink hover:underline"
+                  className={cn(
+                    "mt-3 inline-flex items-center font-medium",
+                    isApp
+                      ? "h-11 gap-2 rounded-full bg-brand px-6 text-brand-foreground transition-transform hover:scale-[1.03]"
+                      : "gap-1 py-2 text-brand-ink hover:underline",
+                  )}
                 >
-                  {t.open}
-                  <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                  {isApp && <Download aria-hidden className="size-4" />}
+                  {action}
+                  {!isApp && <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />}
                 </a>
               </div>
               <div className="mt-4 flex items-center gap-3">

@@ -1,10 +1,23 @@
-import { Color, WebGLRenderer, type PerspectiveCamera, type OrthographicCamera, type Scene } from "three";
+import {
+  Color,
+  HalfFloatType,
+  Vector2,
+  WebGLRenderer,
+  WebGLRenderTarget,
+  type PerspectiveCamera,
+  type OrthographicCamera,
+  type Scene,
+} from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
 export type SceneHandle = {
   scene: Scene;
   camera: PerspectiveCamera | OrthographicCamera;
   update(time: number, dt: number): void;
-  resize?(width: number, height: number): void;
+  resize?(width: number, height: number, pixelRatio: number): void;
   setTheme(palette: Palette): void;
   /** Return false when nothing is moving, and drawing stops until `wake()`. */
   busy?(): boolean;
@@ -29,6 +42,26 @@ function readPalette(): Palette {
   };
 }
 
+/** Neon bloom over a scene. The scene must paint its own background: bloom does not keep transparency. */
+function createGlow(renderer: WebGLRenderer, { scene, camera }: SceneHandle, strength: number) {
+  const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
+  const blur = new UnrealBloomPass(new Vector2(1, 1), strength, 0.5, 0.08);
+  const passes = [new RenderPass(scene, camera), blur, new OutputPass()];
+  passes.forEach((p) => composer.addPass(p));
+  return {
+    composer,
+    resize(w: number, h: number, dpr: number) {
+      composer.setPixelRatio(dpr);
+      composer.setSize(w, h);
+      blur.setSize((w * dpr) / 2, (h * dpr) / 2); // it is blurred anyway, and a quarter of the work
+    },
+    dispose() {
+      passes.forEach((p) => p.dispose());
+      composer.dispose();
+    },
+  };
+}
+
 /**
  * Runs one Three.js scene on a canvas and keeps it cheap:
  * draws only while visible, caps pixel density, lowers it further on slow
@@ -37,7 +70,7 @@ function readPalette(): Palette {
 export function createStage(
   canvas: HTMLCanvasElement,
   handle: SceneHandle,
-  { onFirstFrame, lite = false }: { onFirstFrame?: () => void; lite?: boolean } = {},
+  { onFirstFrame, lite = false, glow = 0 }: { onFirstFrame?: () => void; lite?: boolean; glow?: number } = {},
 ): Stage {
   const renderer = new WebGLRenderer({
     canvas,
@@ -45,6 +78,9 @@ export function createStage(
     alpha: true,
     powerPreference: "low-power",
   });
+  // Dark theme only: on a light page bloom just washes the colours out.
+  let bloom = glow && !lite ? createGlow(renderer, handle, glow) : null;
+  let dark = true;
   let dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.5);
   const minDpr = 0.75;
   // Phones draw at 30 frames a second to save battery.
@@ -63,7 +99,8 @@ export function createStage(
   const draw = (dt: number) => {
     time += dt;
     handle.update(time, dt);
-    renderer.render(handle.scene, handle.camera);
+    if (bloom && dark) bloom.composer.render(dt);
+    else renderer.render(handle.scene, handle.camera);
     if (first) {
       first = false;
       onFirstFrame?.();
@@ -77,18 +114,20 @@ export function createStage(
     last = now;
     draw(Math.min(gap, 0.05));
 
-    // Check speed every 20 frames: lower the resolution first, then stop moving.
+    // Check speed every 20 frames: lower the resolution first, then drop the glow, then stop moving.
     frames += 1;
     if (frames > 0) spent += gap;
     if (frames === 20) {
       const average = spent / frames;
-      if (average > 0.09 || (average > 0.06 && dpr <= minDpr)) {
+      if (bloom && dark && average > 0.04 && (dpr <= minDpr || average > 0.09)) {
+        bloom.dispose();
+        bloom = null;
+      } else if (average > 0.09 || (average > 0.06 && dpr <= minDpr)) {
         still = true;
         stop();
         draw(0);
         return;
-      }
-      if (average > (lite ? 0.045 : 0.03) && dpr > minDpr) {
+      } else if (average > (lite ? 0.045 : 0.03) && dpr > minDpr) {
         dpr = Math.max(minDpr, dpr * 0.75);
         resize();
       }
@@ -122,16 +161,19 @@ export function createStage(
     if (!w || !h) return;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
+    bloom?.resize(w, h, dpr);
     if ("aspect" in handle.camera) {
       handle.camera.aspect = w / h;
       handle.camera.updateProjectionMatrix();
     }
-    handle.resize?.(w, h);
+    handle.resize?.(w, h, dpr);
     wake();
   };
 
   const applyTheme = () => {
-    handle.setTheme(readPalette());
+    const palette = readPalette();
+    dark = palette.dark;
+    handle.setTheme(palette);
     wake();
   };
 
@@ -160,6 +202,7 @@ export function createStage(
       mo.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       handle.dispose();
+      bloom?.dispose();
       renderer.dispose();
     },
   };

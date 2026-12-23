@@ -35,7 +35,7 @@ One cloud of points keeps changing shape as you scroll: a globe, surveyed ground
 | Part | What it does |
 | --- | --- |
 | Loading screen | Survey points become contour lines, then `</>` |
-| Hero | Living 3D terrain. Hover or tap the photo to look through a surveyor's scope |
+| Hero | The globe as survey points, with satellites and links out of Cairo. Click to send a pulse across it |
 | Experience | A 3D map of Greater Cairo, where the camera flies between workplaces |
 | Certificates | Each scroll step deals the next certificate |
 | Projects | Screenshots change along contour lines |

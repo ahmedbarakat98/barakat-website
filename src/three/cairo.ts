@@ -216,6 +216,7 @@ export function createCairo(stops: LngLat[]): SceneHandle & {
       aspect = w / h;
     },
     setTheme(p) {
+      scene.background = p.bg;
       gridMaterial.color.copy(p.ink);
       landEdge.color.copy(p.ink);
       roadMaterial.color.copy(p.ink);

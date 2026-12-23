@@ -6,14 +6,14 @@ import { techLogos } from "@/Types/logoLoop";
 import type { Dict, Lang } from "@/i18n/en";
 import MotionProvider from "./MotionProvider";
 import Controls from "./Controls";
-import HeroTerrain from "./HeroTerrain";
+import HeroGlobe from "./HeroGlobe";
 import CairoTimeline from "./CairoTimeline";
 import Certificates from "./Certificates";
 import ScrubTitle from "./ScrubTitle";
 import StoryIntro from "./StoryIntro";
 import StoryRail from "./StoryRail";
 import ProjectSlider from "./ProjectSlider";
-import ScopePhoto from "./ScopePhoto";
+import PhotoCard from "./PhotoCard";
 import RoleLabel from "./RoleLabel";
 import certFrontend from "../../../public/frontend.png";
 import certMarketing from "../../../public/digital marketing.png";
@@ -40,14 +40,14 @@ export default function HomePage({ lang, t }: { lang: Lang; t: Dict }) {
 
       <main>
         <section id="home" className="relative flex min-h-svh flex-col overflow-hidden">
-          <HeroTerrain />
+          <HeroGlobe rtl={lang === "ar"} />
           <div
             className={`${wrap} relative flex flex-1 flex-col justify-center pb-6 pt-7 md:pb-20 md:pt-24 short:py-4!`}
           >
             <div className="grid grid-cols-1 gap-x-12 gap-y-7 landscape:grid-cols-[minmax(0,1fr)_auto] landscape:items-center md:grid-cols-[minmax(0,1fr)_auto] md:items-center lg:gap-x-20">
               <div className="w-28 landscape:order-2 landscape:w-36 md:order-2 md:w-56 md:landscape:w-56 lg:w-64 lg:landscape:w-64 short:w-32!">
-                <ScopePhoto t={t.hero} />
-                <p className="mt-5 hidden justify-between gap-2 whitespace-nowrap text-xs text-muted-foreground md:flex short:hidden">
+                <PhotoCard t={t.hero} />
+                <p className="mt-4 hidden justify-between gap-2 whitespace-nowrap rounded-md bg-background/75 px-2 py-1 text-xs text-muted-foreground md:flex short:hidden">
                   <span>{t.hero.place}</span>
                   <span dir="ltr" className="font-mono">
                     30.04° N, 31.24° E
@@ -72,7 +72,7 @@ export default function HomePage({ lang, t }: { lang: Lang; t: Dict }) {
                     <a
                       href="/CV Ahmed Barakat.pdf"
                       download
-                      className="flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-3 font-semibold text-[#071004] transition-transform hover:scale-[1.03] sm:flex-none sm:px-7 short:px-4"
+                      className="flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-3 font-semibold text-brand-foreground transition-transform hover:scale-[1.03] sm:flex-none sm:px-7 short:px-4"
                     >
                       <Download aria-hidden className="size-4" />
                       {t.hero.cv}

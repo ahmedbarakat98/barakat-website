@@ -30,10 +30,10 @@ export default function Controls({ lang, t }: { lang: Lang; t: Dict["controls"] 
         hrefLang={lang === "ar" ? "en" : "ar"}
         lang={lang === "ar" ? "en" : "ar"}
         onClick={keepSection}
-        className={`${button} gap-2 px-4 text-sm font-medium`}
+        className={`${button} w-11`}
       >
-        <Languages aria-hidden className="size-4" />
-        {t.otherLang}
+        <Languages aria-hidden className="size-5" />
+        <span className="sr-only">{t.otherLang}</span>
       </a>
       <button type="button" onClick={toggleTheme} className={`${button} w-11`}>
         <Sun aria-hidden className="hidden size-5 dark:block" />
